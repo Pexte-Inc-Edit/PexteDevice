@@ -1,0 +1,70 @@
+.pexte-updates {
+  max-width: 46rem;
+  display: grid;
+  gap: 14px;
+  color: inherit;
+}
+.pexte-update-versions {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
+  gap: 8px;
+}
+.pexte-update-versions div,
+.pexte-update-release {
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface, #202c28);
+  border: 1px solid var(--line, #35443d);
+  border-radius: 11px;
+}
+.pexte-update-versions dt {
+  color: var(--muted, #a9b8ac);
+  font-size: .75rem;
+}
+.pexte-update-versions dd {
+  margin: 3px 0 0;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.pexte-update-release,
+.pexte-update-status {
+  margin: 0;
+  font-size: .84rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.pexte-update-status {
+  min-height: 1.4em;
+  color: var(--muted, #a9b8ac);
+}
+.pexte-update-status[data-error="true"] {
+  color: #ffc5c2;
+}
+.pexte-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pexte-update-actions button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--line, #485b4e);
+  border-radius: 8px;
+  background: var(--surface, #283931);
+  color: inherit;
+  font: inherit;
+  font-size: .82rem;
+}
+.pexte-update-actions button:not(:disabled):hover {
+  border-color: var(--accent, #c4f38b);
+}
+.pexte-update-actions [data-update="apply"]:not(:disabled) {
+  background: var(--accent, #c4f38b);
+  color: var(--accent-ink, #1c2d14);
+  font-weight: 700;
+}
+.pexte-update-actions button:disabled {
+  opacity: .5;
+}

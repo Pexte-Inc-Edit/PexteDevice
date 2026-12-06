@@ -1,0 +1,144 @@
+.pex-camera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  max-width: 54rem;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+.pex-camera [hidden] {
+  display: none;
+}
+
+.pex-camera-view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  max-height: 62dvh;
+  min-height: 116px;
+  overflow: hidden;
+  border-radius: .8rem;
+  background: #11161d;
+  color: #ededf0;
+  isolation: isolate;
+}
+
+.pex-camera-view video,
+.pex-camera-focus {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.pex-camera-view video {
+  display: block;
+  object-fit: cover;
+}
+
+.pex-camera-placeholder {
+  z-index: 1;
+  padding: .6rem 1rem;
+  text-align: center;
+  font-size: .88rem;
+}
+
+.pex-camera-focus {
+  z-index: 2;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: inherit;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.pex-camera-focus:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+.pex-camera-focus:disabled {
+  cursor: default;
+}
+
+.pex-camera-reticle {
+  position: absolute;
+  z-index: 3;
+  width: clamp(26px, 11%, 56px);
+  aspect-ratio: 1;
+  border: 2px solid #f8e883;
+  border-radius: .6rem;
+  box-shadow: 0 0 0 1px #272310ab, 0 0 10px #211f14a8;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.pex-camera-reticle[data-selected="true"] {
+  border-color: #ffda55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pex-camera-reticle {
+    transition: left .22s ease-out, top .22s ease-out;
+  }
+}
+
+.pex-camera-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+  color: inherit;
+}
+
+.pex-camera-controls button,
+.pex-camera-save {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .38rem .7rem;
+  border: 1px solid #46596e;
+  border-radius: .55rem;
+  color: #f5f7fa;
+  background: #223345;
+  font: inherit;
+  font-size: .85rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pex-camera-controls button:hover:enabled,
+.pex-camera-save:hover {
+  background: #304862;
+}
+
+.pex-camera-controls button:disabled {
+  opacity: .53;
+  cursor: default;
+}
+
+.pex-camera-status {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: .84rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .pex-camera {
+    grid-template-columns: minmax(0, 1fr) minmax(7.75rem, 35%);
+    align-items: start;
+  }
+
+  .pex-camera-view {
+    max-height: 54dvh;
+  }
+}

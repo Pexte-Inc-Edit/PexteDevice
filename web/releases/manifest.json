@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "releases": [
+    {
+      "version": "4.5.0",
+      "minimumRuntimeVersion": "4.4.3",
+      "minimumInstalledVersion": "4.4.3",
+      "models": [
+        "A"
+      ],
+      "file": "4.5.0.json",
+      "sha256": "696912d6eac50e586dfe6d73008d468b218bd54f3657c4c56c925fabd1c76b0d",
+      "notes": "フリーズ検知のクラッシュログ保存上限を10件から25件に増やします。"
+    },
+    {
+      "version": "5.1.0",
+      "minimumRuntimeVersion": "5.0.1",
+      "minimumInstalledVersion": "5.0.1",
+      "models": [
+        "B",
+        "C"
+      ],
+      "file": "5.1.0.json",
+      "sha256": "c14986ab4bea8cd67a5ccb491ac77bc94c6e0494d948c39c3935b03cb976c063",
+      "notes": "フリーズ検知のクラッシュログ保存上限を10件から25件に増やします。"
+    }
+  ]
+}

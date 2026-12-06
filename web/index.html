@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10191c">
+  <title>Pexte Device A</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="maps.css">
+  <link rel="stylesheet" href="camera.css">
+  <link rel="stylesheet" href="updates.css">
+  <link rel="stylesheet" href="history.css">
+  <script type="module" src="shell.js"></script>
+</head>
+<body data-device="A">
+  <div class="workspace">
+    <header class="workspace-header">
+      <div class="brand" aria-label="Pexte Device"><span class="brand-mark" aria-hidden="true">P</span><span>Pexte <span>Device</span></span></div>
+      <nav class="models" aria-label="機種">
+        <a href="index.html" data-model="A">Device A</a>
+        <a href="device-b.html" data-model="B">Device B</a>
+        <a href="device-c.html" data-model="C">Device C</a>
+      </nav>
+      <a class="project-link" id="project-link" download><span aria-hidden="true">↓</span> プロジェクト (.pmp)</a>
+    </header>
+    <section class="device" id="device" data-screen="home" aria-label="仮想スマートフォン">
+      <div class="status-bar" id="status-bar" aria-label="デバイスの状態">
+        <time id="status-time"></time>
+        <div class="status-icons">
+          <span id="status-notification" role="img" hidden aria-label="新しい通知">●</span>
+          <span id="status-network" role="img" aria-label="ネットワーク"><i></i><i></i><i></i><i></i></span>
+          <span id="status-battery" role="img" aria-label="バッテリー情報未取得"><i></i></span>
+          <span id="battery-percent">—</span>
+        </div>
+      </div>
+      <div class="device-content" id="device-content"></div>
+      <nav class="device-nav" aria-label="デバイスの操作">
+        <button id="home-button" type="button"><span class="home-icon" aria-hidden="true"></span>ホーム</button>
+        <button id="tasks-button" type="button"><span class="tasks-icon" aria-hidden="true"></span>マルチタスク</button>
+      </nav>
+    </section>
+    <footer class="workspace-footer">
+      <span id="model-label"></span><span id="version-label"></span>
+    </footer>
+  </div>
+  <p id="announcement" class="visually-hidden" role="status"></p>
+  <noscript>デバイスを起動するには JavaScript を有効にしてください。</noscript>
+</body>
+</html>
