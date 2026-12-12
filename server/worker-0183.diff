@@ -1,0 +1,28 @@
+--- worker.orig.js	2026-12-11 14:00:45.510166280 +0000
++++ worker.js	2026-12-11 14:00:50.660855654 +0000
+@@ -56,7 +56,7 @@
+ const isRelay = (name) => RELAY.some((r) => r.test(name));
+ // 端末番号（RELAY_MODE=number / strict）
+ //  端末は「☁ 端末登録(クラウド)」に、端末の中だけで作った30桁の秘密の数字（後ろに何桁か足してよい）を書く。
+-//  サーバーは秘密から番号（070 + 8桁）を決め、その接続にだけ「☁ 端末番号(クラウド)」で返す。番号は IP ではない。
++//  サーバーは秘密から番号（0183 + 7桁）を決め、その接続にだけ「☁ 端末番号(クラウド)」で返す。番号は IP ではない。
+ //  秘密は保存も中継もしない。同じ秘密なら、どの回線からでも同じ番号になる。
+ const REG_NAME = '☁ 端末登録(クラウド)';
+ const NUM_NAME = '☁ 端末番号(クラウド)';
+@@ -155,14 +155,14 @@
+ const validValue = (value) => value.length <= MAX_VALUE && /^-?[0-9.e+]*$/i.test(value);
+ const validName = (name) => name.startsWith('☁ ') && name.length <= 200;
+ const SNAP_DAYS = 7;
+-// 秘密 → 番号（070 + 8桁）。NUMBER_PEPPER（シークレット）を混ぜるので、外で総当たりして他人の番号を作れない
++// 秘密 → 番号（0183 + 7桁）。NUMBER_PEPPER（シークレット）を混ぜるので、外で総当たりして他人の番号を作れない
+ async function deviceNumber(secret, env) {
+   const pepper = String(env.NUMBER_PEPPER || '');
+   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode('pexte-number:' + pepper), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+   const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(secret)));
+   let n = 0;
+   for (let i = 0; i < 6; i++) n = n * 256 + mac[i];
+-  return '070' + String(n % 100000000).padStart(8, '0');
++  return '0183' + String(n % 10000000).padStart(7, '0');
+ }
+ 
+ export class CloudRoom {
