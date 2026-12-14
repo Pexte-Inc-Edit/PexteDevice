@@ -47,3 +47,9 @@ Chromium で各機種の1080×720、720×1080、360×720、720×360を確認し�
 PenguinMod の HTML は3機種ともランタイムの読み込み、緑の旗での開始、フォルダー移行、4画面サイズでのキャンバス収まりを確認しました。PenguinMod のキャンバスは元の縦横比を保持します。各機種の描画を停止させた試験では、約5秒後にクラッシュログを保存し、再起動ボタンが表示されました。
 
 サーバー起動後、Playwright と Chromium を利用できる環境で `node tests/browser.cjs` を実行すると、ブラウザー版の検証を再実行できます。
+
+## PextePhone HTML版（`pextephone-html/`）
+
+PenguinMod のプロジェクトを使わず、PextePhone 2011 (5.0.1) を HTML・CSS・JavaScript で書き直した版です。`pextephone-html/index.html` を開くだけで起動します（サーバー不要。天気とブラウザーアプリだけインターネットを使います）。データはそのブラウザーの localStorage と IndexedDB に保存します。操作、移植した機能、制限は `pextephone-html/開発メモ.md` にまとめています。
+
+`node tests/pextephone-html.cjs` で、Playwright と Chromium によるブラウザーテストを実行できます（サーバー不要）。

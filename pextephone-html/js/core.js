@@ -163,12 +163,18 @@
     if (PX.S.mute || PX.S.dnd) return 0;
     return (PX.S.volSwitch ? PX.S.mediaVol : PX.S.ringVol) / 100;
   };
+  /* Safari cannot play Ogg Vorbis everywhere: every .ogg has an AAC (.m4a) copy next to it */
+  const oggOK = (() => { try { return !!new Audio().canPlayType('audio/ogg; codecs="vorbis"'); } catch (e) { return false; } })();
+  PX.audioSrc = (src) => (typeof src === 'string' && !oggOK && /\.ogg$/i.test(src) ? src.replace(/\.ogg$/i, '.m4a') : src);
   const playing = new Set();
   PX.play = function (src, opt = {}) {
-    const a = new Audio(src);
-    a.volume = PX.clamp(opt.volume != null ? opt.volume : PX.vol(opt.kind || 'ring'), 0, 1);
+    const a = new Audio(PX.audioSrc(src));
+    const kind = opt.kind || 'ring';
+    a.volume = PX.clamp(opt.volume != null ? opt.volume : PX.vol(kind), 0, 1);
     a.loop = !!opt.loop;
-    if (a.volume <= 0 && !opt.force) return { stop() {}, audio: a };
+    /* 消音・おやすみモード silence system sounds even when a fixed volume is given; only force (alarms, previews) overrides */
+    const silenced = kind !== 'media' && (PX.S.mute || PX.S.dnd);
+    if ((a.volume <= 0 || silenced) && !opt.force) return { stop() {}, audio: a };
     a.play().catch(() => {});
     playing.add(a); a.addEventListener('ended', () => playing.delete(a));
     return { audio: a, stop() { a.pause(); playing.delete(a); } };

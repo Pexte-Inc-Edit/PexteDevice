@@ -21,6 +21,7 @@
     ['メモはありません', 'No memos', '메모 없음', '没有备忘录'], ['新規メモ', 'New Memo', '새 메모', '新建备忘录'],
     ['インストール', 'Install', '설치', '安装'], ['アンインストール', 'Uninstall', '제거', '卸载'], ['インストール済み', 'Installed', '설치됨', '已安装'], ['システムアプリ', 'System App', '시스템 앱', '系统应用'],
     ['ラベル', 'Label', '레이블', '标签'], ['毎日', 'Every day', '매일', '每天'],
+    ['緊急通話のみ発信できます', 'Only emergency calls can be made', '긴급 전화만 걸 수 있습니다', '只能拨打紧急电话'], ['エラー', 'Error', '오류', '错误'],
   ]);
   const rows = (...r) => el('div.rows', {}, r);
   const note = (s) => el('div.note', { text: s });
@@ -114,11 +115,13 @@
     PX.emit('call', false);
   }
   PX.inCall = () => !!call;
-  function keypad(w, v, preset) {
+  /** opt.onCall replaces the call button's action, opt.noNames hides contact names (used on the lock screen) */
+  function keypad(w, v, preset, opt = {}) {
     let num = preset || '';
     const disp = el('div.k-disp', { text: num });
     const nm = el('div.k-name');
-    const upd = () => { disp.textContent = num; nm.textContent = nameFor(num) || ''; };
+    const upd = () => { disp.textContent = num; nm.textContent = opt.noNames ? '' : nameFor(num) || ''; };
+    const dial = () => (opt.onCall ? opt.onCall(num) : startCall(w, num));
     const keys = el('div.k-keys');
     [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']].forEach(([k, s]) => {
       let lp = 0;
@@ -127,13 +130,23 @@
       b.addEventListener('pointerup', () => { if (lp === -1) { lp = 0; return; } clearTimeout(lp); num += k; PX.click(); upd(); });
       keys.append(b);
     });
-    keys.append(el('span'), el('button.k-call', { 'aria-label': PX.t('電話'), onclick: () => startCall(w, num) }, el('span', { text: '✆' })), el('button.k-del', { text: '⌫', onclick: () => { num = num.slice(0, -1); upd(); } }));
+    keys.append(el('span'), el('button.k-call', { 'aria-label': PX.t('電話'), onclick: dial }, el('span', { text: '✆' })), el('button.k-del', { text: '⌫', onclick: () => { num = num.slice(0, -1); upd(); } }));
     v.append(el('div.keypad', {}, disp, nm, keys), note(PX.t('発信はシミュレーションです（実際の電話はかかりません）')));
     upd();
     v.tabIndex = -1;
-    v.addEventListener('keydown', (e) => { if (/^[0-9*#+]$/.test(e.key)) { num += e.key; upd(); } else if (e.key === 'Backspace') { num = num.slice(0, -1); upd(); } else if (e.key === 'Enter') startCall(w, num); });
+    v.addEventListener('keydown', (e) => { if (/^[0-9*#+]$/.test(e.key)) { num += e.key; upd(); } else if (e.key === 'Backspace') { num = num.slice(0, -1); upd(); } else if (e.key === 'Enter') dial(); });
     return { set: (n) => { num = n; upd(); } };
   }
+  /* emergency dialer shown on top of the lock screen: only emergency numbers, no contacts or history */
+  const EMERGENCY = ['110', '118', '119', '112', '911', '999', '000', '120', '122'];
+  PX.emergencyPad = function (host, preset) {
+    const w = { el: host };
+    const v = el('div.em-pad');
+    keypad(w, v, preset, { noNames: true, onCall: (num) => { if (EMERGENCY.includes(num)) startCall(w, num); else PX.toast(PX.t('緊急通話のみ発信できます')); } });
+    host.append(v);
+    setTimeout(() => v.focus(), 50);
+  };
+  PX.endCall = () => endCall(PX.t('通話終了'));
   function phoneRoot(w, preset) {
     let tab = 'pad';
     w.root((v) => {
@@ -220,7 +233,7 @@
       let cur = '0', acc = null, op = null, fresh = true;
       const expr = el('div.calc-expr'); const disp = el('div.calc-disp', { text: '0' });
       const fmt = (x) => { if (!isFinite(x)) return 'エラー'; const s = String(+x.toPrecision(12)); return s.length > 12 ? (+x).toExponential(6) : s; };
-      const upd = () => { disp.textContent = cur; disp.style.fontSize = cur.length > 9 ? Math.max(28, 64 - (cur.length - 9) * 5) + 'px' : ''; expr.textContent = acc != null && op ? fmt(acc) + ' ' + op : ''; };
+      const upd = () => { disp.textContent = cur === 'エラー' ? PX.t('エラー') : cur; disp.style.fontSize = cur.length > 9 ? Math.max(28, 64 - (cur.length - 9) * 5) + 'px' : ''; expr.textContent = acc != null && op ? fmt(acc) + ' ' + op : ''; };
       const calc = (a, b, o) => (o === '+' ? a + b : o === '−' ? a - b : o === '×' ? a * b : o === '÷' ? a / b : b);
       const press = (k) => {
         PX.click();

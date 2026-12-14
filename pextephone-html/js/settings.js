@@ -33,6 +33,8 @@
     ['録音や撮影はブラウザの許可が必要です。', 'Recording and camera need browser permission.', '녹음과 촬영에는 브라우저 권한이 필요합니다.', '录音和拍摄需要浏览器权限。'],
     ['なし（自動ロックしない）', 'Never', '안 함', '永不'],
     ['一般', 'General', '일반', '通用'],
+    ['HTML版には受信機能がありません（クラウド連携のため）。', 'The HTML version cannot receive alerts (cloud feature).', 'HTML 버전에는 수신 기능이 없습니다(클라우드 기능).', 'HTML 版没有接收功能（云功能）。'],
+    ['長押し', 'long press', '길게 누르기', '长按'],
   ]);
 
   /* ---------- row builders ---------- */
@@ -139,7 +141,7 @@
 
   PAGES['設定＞通知'] = (v) => {
     v.append(rows(sw('通知', 'notifications'), sw('Appクイックコントロール', 'appQC'), sw('通知の全画面', 'fullNotif'), sw('緊急地震速報', 'quake')),
-      note('※ ' + PX.t('緊急地震速報') + ': HTML版には受信機能がありません（クラウド連携のため）。'));
+      note('※ ' + PX.t('緊急地震速報') + ': ' + PX.t('HTML版には受信機能がありません（クラウド連携のため）。')));
   };
 
   const ringName = (n) => { const r = A.sounds.ring.concat(A.sounds.notify).find((x) => x.n === n); return r ? r.name : '—'; };
@@ -310,7 +312,7 @@
       PX.t('ホーム画面上の背景部分を長押しし、「ホーム編集」を選択することでアイコンの配置変更が可能となります。なお、背景を再度タップすることで編集内容が確定（固定）されます。'),
       '— HTML —',
       'Esc: ' + PX.t('戻る') + ' / Home: ' + PX.t('ホーム画面'),
-      '⏻ ' + PX.t('電源を切る') + ': 長押し / long press',
+      '⏻ ' + PX.t('電源を切る') + ': ' + PX.t('長押し'),
       PX.t('録音や撮影はブラウザの許可が必要です。'),
     ].join('\n\n');
   }
@@ -329,6 +331,7 @@
     PX.toast(PX.t('書き出しました'));
   }
   async function importData() {
+    if (PX.S.restrictions && !(await PX.askRestrict())) return;
     const [f] = await PX.pickFiles('application/json,.json'); if (!f) return;
     try {
       const j = JSON.parse(await f.text());

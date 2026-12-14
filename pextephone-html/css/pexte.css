@@ -413,3 +413,12 @@ body.mobile #screen { border-radius: 0; box-shadow: none; }
 #screen.land .call { padding-top: 40px; }
 #screen.land .c-grid { margin-top: 24px; }
 #screen.land .c-end { margin-bottom: 30px; }
+/* emergency dialer on top of the lock screen (the phone stays locked) */
+#emergency { z-index: 58; background: linear-gradient(#1d2a40, #0a0f18); display: flex; flex-direction: column; align-items: center; padding-top: 40px; }
+#emergency .em-title { font-size: 18px; color: #ff8a80; margin-bottom: 8px; }
+#emergency .em-pad { outline: none; }
+#emergency .em-cancel { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); padding: 8px 26px; border-radius: 18px; background: rgba(255, 255, 255, .15); font-size: 15px; }
+#screen.land #emergency { padding-top: 10px; }
+#screen.land #emergency .k-keys { grid-template-columns: repeat(6, 56px); gap: 6px 14px; }
+#screen.land #emergency .k-keys button { width: 56px; height: 56px; }
+#screen.land #emergency .em-cancel { left: auto; right: 24px; transform: none; bottom: 24px; }

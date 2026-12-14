@@ -3,6 +3,7 @@
 // setup, lock/unlock, passcode, gestures, every app, languages, touch input and the sound fallback.
 // Run: node tests/pextephone-html.cjs   (PEXTE_CHROMIUM=/path/to/chrome to use another Chromium)
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
@@ -14,7 +15,8 @@ const settingsPages = ['設定＞ネットワーク', '設定＞バッテリー'
 function watch(page) {
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  // network failures (the weather and browser apps reach the internet, which the test blocks) are not app errors
+  page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
   return errors;
 }
 
@@ -56,6 +58,7 @@ async function main() {
   try {
     /* ---------- desktop: setup, apps, lock, passcode ---------- */
     const context = await browser.newContext({ viewport: { width: 1000, height: 820 }, permissions: ['camera', 'microphone'] });
+    await context.route(/^https?:/, (route) => route.abort());
     const page = await context.newPage();
     const errors = watch(page);
     await page.goto(appURL);
@@ -110,6 +113,52 @@ async function main() {
     await typed('1234');
     await page.waitForFunction(() => !PX.locked);
 
+    // emergency call (passcode pad and power menu SOS) opens a dialer but keeps the phone locked
+    const emKey = (k) => page.locator('#emergency .k-keys button').filter({ has: page.locator('b', { hasText: new RegExp('^' + k.replace(/[*+]/, '\\$&') + '$') }) });
+    await page.evaluate(() => PX.lockNow());
+    await unlockBySwipe(page);
+    await page.locator('#lock .pad .p-keys button.txt', { hasText: '緊急通話' }).click();
+    await page.waitForSelector('#emergency .k-keys');
+    for (const k of '1234') await emKey(k).click();
+    await page.locator('#emergency .k-call').click();
+    assert.equal(await page.locator('#emergency .call').count(), 0, 'a normal number cannot be called from the lock screen');
+    assert.equal(await page.locator('#emergency .k-name').textContent(), '', 'no contact names on the lock screen');
+    for (let i = 0; i < 4; i++) await page.locator('#emergency .k-del').click();
+    for (const k of '110') await emKey(k).click();
+    await page.locator('#emergency .k-call').click();
+    await page.waitForSelector('#emergency .call');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Home');
+    assert.deepEqual(await page.evaluate(() => [PX.locked, PX.curApp()]), [true, null], 'the phone stays locked during an emergency call');
+    await page.locator('#emergency .c-end').click();
+    assert.equal(await page.evaluate(() => PX.inCall()), false, 'the end button ends the emergency call');
+    await page.waitForSelector('#emergency .call', { state: 'detached' });
+    await page.locator('#emergency .em-cancel').click();
+    assert.equal(await page.locator('#emergency').count(), 0);
+    await page.evaluate(() => PX.openPower());
+    await page.locator('#power .pw-btn.sos').click();
+    await page.waitForSelector('#emergency .k-keys');
+    assert.equal(await page.evaluate(() => PX.locked), true, 'power menu SOS keeps the phone locked');
+    await drag(page, [180, 712], [180, 600]);
+    await page.waitForSelector('#lock .pad');
+    assert.equal(await page.locator('#emergency').count(), 0, 'swiping up leaves the dialer for the passcode pad');
+    await typed('1234');
+    await page.waitForFunction(() => !PX.locked);
+
+    // 消音 silences system sounds even when they ask for a fixed volume; alarms (force) still ring
+    const plays = await page.evaluate(() => {
+      let n = 0; const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () { n++; return play.call(this).catch(() => {}); };
+      PX.set('mute', true);
+      PX.play(PX.sound('answer'), { kind: 'ring', volume: 0.3 }).stop();
+      const muted = n;
+      PX.play(PX.sound('answer'), { kind: 'ring', force: true }).stop();
+      PX.set('mute', false);
+      HTMLMediaElement.prototype.play = play;
+      return [muted, n];
+    });
+    assert.deepEqual(plays, [0, 1], 'mute blocks fixed-volume sounds but not forced ones');
+
     // the passcode hash never leaves the browser in an export
     const exported = await page.evaluate(() => { let out = null; const keep = PX.download; PX.download = (b) => { out = b; }; return new Promise((res) => { PX.download = async (b) => { PX.download = keep; res(await b.text()); }; const w = PX.openApp('settings'); w.then((w) => { PX.settingsGo(w, '設定＞その他のシステム'); [...document.querySelectorAll('.app[data-app=settings] .view:last-child .row')].find((r) => r.textContent.includes('書き出し')).click(); }); }); });
     assert.ok(!/passHash|restrictHash/.test(exported), 'export has no passcode hash');
@@ -128,6 +177,25 @@ async function main() {
 
     assert.deepEqual(errors, [], 'no errors on the desktop run');
     await context.close();
+
+    /* ---------- browsers without Ogg Vorbis (Safari) get the .m4a copies ---------- */
+    const noOgg = await browser.newContext();
+    await noOgg.addInitScript(() => {
+      const can = HTMLMediaElement.prototype.canPlayType;
+      HTMLMediaElement.prototype.canPlayType = function (t) { return /ogg/.test(t) ? '' : can.call(this, t); };
+    });
+    const safari = await noOgg.newPage();
+    await safari.goto(appURL);
+    const sources = await safari.evaluate(() => {
+      const s = PX.data.assets.sounds; const all = [];
+      Object.values(s).forEach((v) => (Array.isArray(v) ? v.forEach((x) => all.push(x.src)) : all.push(v)));
+      return all.map((src) => [src, PX.audioSrc(src)]);
+    });
+    for (const [ogg, chosen] of sources) {
+      assert.equal(chosen, ogg.replace(/\.ogg$/, '.m4a'), 'AAC is chosen when Ogg cannot play');
+      assert.ok(fs.existsSync(path.resolve(__dirname, '..', 'pextephone-html', chosen)), 'missing ' + chosen);
+    }
+    await noOgg.close();
 
     /* ---------- phone with touch input ---------- */
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });

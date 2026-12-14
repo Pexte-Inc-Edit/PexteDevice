@@ -36,10 +36,13 @@
   const changed = () => { M.playing = !audio.paused; PX.emit('music', M); if ('mediaSession' in navigator && M.title) try { navigator.mediaSession.metadata = new MediaMetadata({ title: M.title, artist: 'PextePhone' }); navigator.mediaSession.playbackState = M.playing ? 'playing' : 'paused'; } catch (e) {} };
   audio.addEventListener('play', changed); audio.addEventListener('pause', changed);
   audio.addEventListener('ended', () => { if (M.repeat === 'one') { audio.currentTime = 0; audio.play(); } else if (M.idx < M.list.length - 1 || M.repeat === 'all' || M.shuffle) M.next(); else { M.playing = false; changed(); } });
+  let blobUrl = null;
   M.playAt = async function (list, i) {
     M.list = list; M.idx = i; const it = list[i]; if (!it) return;
     M.title = it.title;
-    audio.src = it.src instanceof Blob ? URL.createObjectURL(it.src) : it.src;
+    const oldUrl = blobUrl; blobUrl = it.src instanceof Blob ? URL.createObjectURL(it.src) : null;
+    audio.src = blobUrl || it.src;
+    if (oldUrl) URL.revokeObjectURL(oldUrl); /* one URL per imported song, not one per play */
     setVol();
     try { await audio.play(); } catch (e) {}
     changed();
@@ -47,7 +50,7 @@
   M.toggle = () => { if (!M.title) return; if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
   M.next = () => { if (!M.list.length) return; const i = M.shuffle ? Math.floor(Math.random() * M.list.length) : (M.idx + 1) % M.list.length; M.playAt(M.list, i); };
   M.prev = () => { if (!M.list.length) return; if (audio.currentTime > 3) { audio.currentTime = 0; return; } M.playAt(M.list, (M.idx - 1 + M.list.length) % M.list.length); };
-  M.stop = () => { audio.pause(); audio.removeAttribute('src'); M.title = ''; M.list = []; M.idx = -1; changed(); };
+  M.stop = () => { audio.pause(); audio.removeAttribute('src'); if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; } M.title = ''; M.list = []; M.idx = -1; changed(); };
   if ('mediaSession' in navigator) try { navigator.mediaSession.setActionHandler('play', M.toggle); navigator.mediaSession.setActionHandler('pause', M.toggle); navigator.mediaSession.setActionHandler('nexttrack', M.next); navigator.mediaSession.setActionHandler('previoustrack', M.prev); } catch (e) {}
   let videoPlaying = false;
   PX.mediaActive = () => !audio.paused || videoPlaying;
@@ -83,7 +86,7 @@
   PX.registerApp('music', {
     build(w) {
       w.root(async (v, entry) => {
-        const builtin = A.sounds.ring.concat(A.sounds.notify).map((s) => ({ title: s.name, src: s.src }));
+        const builtin = A.sounds.ring.concat(A.sounds.notify).map((s) => ({ title: s.name, src: PX.audioSrc(s.src) }));
         const mine = (await PX.media.list('audio')).map((r) => ({ title: r.name.replace(/\.[^.]+$/, ''), src: r.blob, id: r.id }));
         if (M.title) v.append(el('div.rows', {}, el('button.row', { onclick: () => nowPlaying(w) }, el('span.lbl', { text: '♪ ' + PX.t('再生中') + ': ' + M.title }), el('span.chev', { text: '〉' }))));
         v.append(el('div.row.head', { text: PX.t('マイミュージック') }));
@@ -213,7 +216,7 @@
           if (!window.MediaRecorder) { PX.toast(PX.t('お使いのブラウザでは利用できません')); return; }
           cam.chunks = []; cam.rec = new MediaRecorder(cam.stream);
           cam.rec.ondataavailable = (e) => e.data.size && cam.chunks.push(e.data);
-          cam.rec.onstop = async () => { shutter.classList.remove('rec'); const b = new Blob(cam.chunks, { type: cam.rec.mimeType || 'video/webm' }); if (b.size) { await PX.media.add('video', b, 'VID_' + stamp() + '.webm'); PX.toast(PX.t('ビデオに保存しました')); } };
+          cam.rec.onstop = async () => { shutter.classList.remove('rec'); const type = cam.rec.mimeType || 'video/webm'; const b = new Blob(cam.chunks, { type }); if (b.size) { await PX.media.add('video', b, 'VID_' + stamp() + (/mp4/i.test(type) ? '.mp4' : '.webm')); PX.toast(PX.t('ビデオに保存しました')); } };
           cam.rec.start(); shutter.classList.add('rec');
         }
       };

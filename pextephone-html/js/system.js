@@ -323,13 +323,27 @@
     if (!$('#multitask').hidden) { closeMT(); any = true; }
     if (!$('#power').hidden) { $('#power').hidden = true; any = true; }
     if (drawer && drawer.isConnected) { drawer.remove(); any = true; }
+    if (closeEmergency()) any = true;
     return any;
   }
+  /* emergency call: with a passcode the phone stays locked and only the emergency dialer is shown */
+  function closeEmergency() {
+    const em = $('#emergency'); if (!em) return false;
+    if (PX.inCall && PX.inCall()) PX.endCall();
+    em.remove(); return true;
+  }
+  PX.emergencyDial = function (preset) {
+    if (!PX.locked || !PX.S.passHash || !PX.emergencyPad) { if (PX.locked) hideLock(); PX.openApp('phone', { dial: preset || '110' }); return; }
+    closeEmergency(); const pad = $('.pad', lock); if (pad) pad.remove();
+    const host = el('div#emergency', {}, el('div.em-title', { text: PX.t('緊急通話') }), el('button.em-cancel', { text: PX.t('キャンセル'), onclick: closeEmergency }));
+    screen.append(host);
+    PX.emergencyPad(host, preset);
+  };
   PX.closeOverlays = closeOverlays;
 
   /* restrictions passcode (stored as a hash only) */
   PX.askRestrict = async function () {
-    if (!PX.S.restrictHash) { PX.toast(PX.t('このアプリは機能制限されています')); return false; }
+    if (!PX.S.restrictHash) return true; /* no restrictions passcode on this browser: nothing to check against */
     const v = await PX.prompt(PX.t('機能制限のパスコード'), PX.t('このアプリは機能制限されています'), { type: 'password', inputMode: 'numeric' });
     if (v == null) return false;
     if ((await PX.hash('r:' + v)) === PX.S.restrictHash) return true;
@@ -601,7 +615,7 @@
     power.append(
       el('button.pw-btn', { onclick: () => { power.hidden = true; PX.powerOff(false); } }, el('b', { text: '⏻' }), el('span', { text: PX.t('電源を切る') })),
       el('button.pw-btn', { onclick: () => { power.hidden = true; PX.powerOff(true); } }, el('b', { text: '⟳' }), el('span', { text: PX.t('再起動') })),
-      el('button.pw-btn.sos', { onclick: () => { power.hidden = true; if (PX.locked) hideLock(); PX.openApp('phone', { dial: '110' }); } }, el('b', { text: 'SOS' }), el('span', { text: PX.t('緊急SOS') })),
+      el('button.pw-btn.sos', { onclick: () => { power.hidden = true; PX.emergencyDial('110'); } }, el('b', { text: 'SOS' }), el('span', { text: PX.t('緊急SOS') })),
       el('button.pw-cancel', { text: PX.t('キャンセル'), onclick: () => (power.hidden = true) }));
     power.hidden = false;
   }
@@ -737,6 +751,7 @@
   let afterUnlock = null;
   function unlockThen(fn) { afterUnlock = fn; tryUnlock(); }
   function tryUnlock() {
+    closeEmergency();
     if (!PX.S.passHash) { hideLock(); const f = afterUnlock; afterUnlock = null; if (f) f(); return; }
     showPad();
   }
@@ -777,7 +792,7 @@
     const S = PX.S;
     const pad = PX.makePad({
       title: PX.t('パスコードを入力'), len: S.passLen || 4, leftLabel: PX.t('緊急通話'),
-      onLeft: () => { pad.remove(); hideLock(); PX.openApp('phone', { dial: '110' }); },
+      onLeft: () => { pad.remove(); PX.emergencyDial(''); },
       onCancel: () => pad.remove(),
       onSubmit: async (c) => {
         if ((await PX.hash(c)) === S.passHash) { PX.set('failCount', 0); pad.remove(); hideLock(); const f = afterUnlock; afterUnlock = null; if (f) f(); return true; }
