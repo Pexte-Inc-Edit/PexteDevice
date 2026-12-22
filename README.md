@@ -53,3 +53,15 @@ PenguinMod の HTML は3機種ともランタイムの読み込み、緑の旗�
 PenguinMod のプロジェクトを使わず、PextePhone 2011 (5.0.1) を HTML・CSS・JavaScript で書き直した版です。`pextephone-html/index.html` を開くだけで起動します（サーバー不要。天気とブラウザーアプリだけインターネットを使います）。データはそのブラウザーの localStorage と IndexedDB に保存します。操作、移植した機能、制限は `pextephone-html/開発メモ.md` にまとめています。
 
 `node tests/pextephone-html.cjs` で、Playwright と Chromium によるブラウザーテストを実行できます（サーバー不要）。
+
+## パッケージした HTML（アップデート配布用）
+
+リポジトリの一番上に、PenguinMod Packager で 1 つの HTML にまとめた物を置いています（2026-12-22 作成）。
+
+| ファイル | 版 | 動く機種 |
+|---|---|---|
+| `PexteTV 2011.html` | 2.0.0 | パソコン、テレビ、iPad（M1 以降） |
+| `PexteBox 2010.html` | 10.5.0 | スマホ、タブレット（M1 以降の iPad をのぞく） |
+| `GameBox 3D.html` | 4.2.2 | スマホ、タブレット（M1 以降の iPad をのぞく） |
+
+アップデートの URL は `https://github.com/Pexte-Inc-Edit/PexteDevice/raw/（ブランチ）/（ファイル名）` の形です。ファイル名の空白は `%20` と書きます。
