@@ -60,6 +60,8 @@ PenguinMod のプロジェクトを使わず、PextePhone 2011 (5.0.1) を HTML�
 
 | ファイル | 版 | 動く機種 |
 |---|---|---|
+| `PextePhone 2011.html` | 5.0.1 | スマホ |
+| `PextePhone 2010.html` | 4.4.3 | スマホ |
 | `PexteTV 2011.html` | 2.0.0 | パソコン、テレビ、iPad（M1 以降） |
 | `PexteBox 2010.html` | 10.5.0 | スマホ、タブレット（M1 以降の iPad をのぞく） |
 | `GameBox 3D.html` | 4.2.2 | スマホ、タブレット（M1 以降の iPad をのぞく） |
