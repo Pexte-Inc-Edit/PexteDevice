@@ -26,6 +26,4 @@ The only official stores are Pexte's BOOTH and itch.io pages.
 
 ----------------------------------------
 【クレジット】
-電卓：Scratch の作品「電卓」（作者 p-and-a さん）を元に、Pexte がデザインなどを変えて作りました。
-https://scratch.mit.edu/projects/110902715/
-Calculator: based on the Scratch project "電卓" by p-and-a, modified by Pexte.
+電卓：p-and-a
