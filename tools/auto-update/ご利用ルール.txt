@@ -1,0 +1,31 @@
+ご利用ルール / Terms of Use
+© Pexte Inc.
+
+【してよいこと】
+・買った本人が、自分の端末で使うこと
+・自分用の控え（バックアップ）を作ること
+・画面の写真や動画を、SNS や動画サイトにのせること
+
+【してはいけないこと】
+・このファイルを売ること（転売）。形や名前、値段を変えても同じです
+・このファイルを、ほかの人に配ること、だれでも落とせる所に置くこと
+・中身を変えた物を、売ることや配ること
+・自分が作った物だと言うこと
+
+公式の販売場所は、Pexte の BOOTH と itch.io だけです。
+ほかの場所で売られているのを見つけたら、BOOTH のメッセージで教えてください。
+
+----------------------------------------
+You may: use this file on your own devices, keep a personal backup, and post
+screenshots or videos of it.
+
+You may not: resell this file, share or re-upload it, sell or share modified
+versions, or claim that you made it.
+
+The only official stores are Pexte's BOOTH and itch.io pages.
+
+----------------------------------------
+【クレジット】
+電卓：Scratch の作品「電卓」（作者 p-and-a さん）を元に、Pexte がデザインなどを変えて作りました。
+https://scratch.mit.edu/projects/110902715/
+Calculator: based on the Scratch project "電卓" by p-and-a, modified by Pexte.
