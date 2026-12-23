@@ -26,6 +26,12 @@ node test.cjs $PWD/p1 broken:2 off:x off:x off:2   # 1行目の後、同じプ�
 ## 本物の端末での試し
 `mini.cjs` が小さいテストを作る。Update リポジトリの `auto-test/` に置いた版 2 を、版 1 が自動で取る。Chromium では、本物の GitHub から取って合格。
 
+## 「後で」「インストール」の合図
+入口は、後から自動では新しくならない。だから合図は初めから入れておく。
+- `PexteAutoUpdate.state` … `none`／`downloading`／`ready`／`error`、`build` … 届いた版の番号
+- `PexteAutoUpdate.manual()` … ダイアログを持つ版が、起動した時に毎回呼ぶ。呼ばない版では、次に開いた時に切りかわる
+- `PexteAutoUpdate.install()` … 切りかえを許可する。`true` が返り、データの保存が終わってからページを読み直す
+
 ## まだの事
 - 本物のスマホ（iPhone・Android）、Edge・Firefox・Safari
 - 有料の機種の置き場所（公開の GitHub には置けない）
